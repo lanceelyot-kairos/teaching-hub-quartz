@@ -10,6 +10,3 @@ private/
 .replit
 replit.nix
 
-# Teaching Hub: content/ is filled from the vault at build time; never commit it
-content/*
-!content/.gitkeep

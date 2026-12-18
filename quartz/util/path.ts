@@ -237,17 +237,39 @@ export function transformLink(src: FullSlug, target: string, opts: TransformOpti
     let [targetCanonical, targetAnchor] = splitAnchor(canonicalSlug)
 
     if (opts.strategy === "shortest") {
-      // if the file name is unique, then it's just the filename
-      const matchingFileNames = opts.allSlugs.filter((slug) => {
-        const parts = slug.split("/")
-        const fileName = parts.at(-1)
-        return targetCanonical === fileName
-      })
-
-      // only match, just use it
-      if (matchingFileNames.length === 1) {
-        const targetSlug = matchingFileNames[0]
-        return (resolveRelative(src, targetSlug) + targetAnchor) as RelativeURL
+      // Teaching Hub: resolve links the way Obsidian does.
+      // 1. an exact path from the vault root wins
+      // 2. otherwise any note whose path ends with the link ([[Assignments/X]] from inside a
+      //    course folder, or a bare [[Note]])
+      // 3. if several match (e.g. two "ENG 498 Home" notes), pick the one closest to the
+      //    linking note: the most shared leading folders
+      const fileSlug = (slug: string) => slug.replace(/\/index$/, "")
+      // a path relative to the linking note, like [[../Class Plans/2026-09-10]]
+      if (target.startsWith("../") || target.startsWith("./")) {
+        const parts = src.split("/").slice(0, -1)
+        for (const seg of splitAnchor(targetSlug)[0].split("/")) {
+          if (seg === "..") parts.pop()
+          else if (seg !== "." && seg !== "") parts.push(seg)
+        }
+        const resolved = parts.join("/")
+        if (opts.allSlugs.some((slug) => slug === resolved)) {
+          return (resolveRelative(src, resolved as FullSlug) + targetAnchor) as RelativeURL
+        }
+      }
+      if (opts.allSlugs.some((slug) => slug === targetCanonical)) {
+        return (resolveRelative(src, targetCanonical as FullSlug) + targetAnchor) as RelativeURL
+      }
+      const matches = opts.allSlugs.filter((slug) => endsWith(fileSlug(slug), targetCanonical))
+      if (matches.length > 0) {
+        const srcParts = src.split("/").slice(0, -1)
+        const shared = (slug: string) => {
+          const parts = slug.split("/")
+          let n = 0
+          while (n < srcParts.length && n < parts.length - 1 && parts[n] === srcParts[n]) n++
+          return n
+        }
+        const best = matches.reduce((a, b) => (shared(b) > shared(a) ? b : a))
+        return (resolveRelative(src, best) + targetAnchor) as RelativeURL
       }
     }
 
