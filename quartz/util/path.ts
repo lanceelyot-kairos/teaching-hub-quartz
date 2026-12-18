@@ -259,7 +259,19 @@ export function transformLink(src: FullSlug, target: string, opts: TransformOpti
       if (opts.allSlugs.some((slug) => slug === targetCanonical)) {
         return (resolveRelative(src, targetCanonical as FullSlug) + targetAnchor) as RelativeURL
       }
-      const matches = opts.allSlugs.filter((slug) => endsWith(fileSlug(slug), targetCanonical))
+      // A short link never jumps into a different course folder: if the note it means is
+      // missing from the site (left out of git), a same-named note in another course
+      // (e.g. that course's class plan for the same date) would be the wrong page.
+      const course = (slug: string) => {
+        const top = slug.split("/")[0]
+        return slug.includes("/") && top.startsWith("ENG-") ? top : null
+      }
+      const srcCourse = course(src)
+      const matches = opts.allSlugs.filter(
+        (slug) =>
+          endsWith(fileSlug(slug), targetCanonical) &&
+          (srcCourse === null || course(slug) === null || course(slug) === srcCourse),
+      )
       if (matches.length > 0) {
         const srcParts = src.split("/").slice(0, -1)
         const shared = (slug: string) => {
