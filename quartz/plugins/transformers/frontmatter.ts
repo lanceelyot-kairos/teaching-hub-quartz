@@ -71,7 +71,13 @@ export const FrontMatter: QuartzTransformerPlugin<Partial<Options>> = (userOpts)
               },
             })
 
-            if (data.title != null && data.title.toString() !== "") {
+            // Teaching Hub: title pages by filename, as Obsidian Publish does
+            // (the landing page is Home.md copied to index.md at build time, so call it Home)
+            if (file.stem === "index") {
+              data.title = "Home"
+            } else if (file.stem) {
+              data.title = file.stem
+            } else if (data.title != null && data.title.toString() !== "") {
               data.title = data.title.toString()
             } else {
               data.title = file.stem ?? i18n(cfg.configuration.locale).propertyDefaults.title

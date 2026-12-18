@@ -1,0 +1,61 @@
+# Builds the Teaching Hub site from the vault repo and deploys it to GitHub Pages.
+# Called by the vault's own .github/workflows/publish-site.yml on every push, so the
+# build runs in the vault repo and deploys to the vault repo's Pages site.
+name: Build Teaching Hub site
+
+on:
+  workflow_call:
+    inputs:
+      quartz_ref:
+        description: Branch or tag of teaching-hub-quartz to build with
+        type: string
+        default: main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Quartz
+        uses: actions/checkout@v4
+        with:
+          repository: lanceelyot-kairos/teaching-hub-quartz
+          ref: ${{ inputs.quartz_ref }}
+          path: quartz-site
+
+      - name: Get the vault as content
+        uses: actions/checkout@v4
+        with:
+          path: quartz-site/content
+          fetch-depth: 0 # full history, so pages can show git dates
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: quartz-site/package-lock.json
+
+      - name: Install Quartz
+        working-directory: quartz-site
+        run: npm ci
+
+      - name: Use Home.md as the landing page
+        working-directory: quartz-site
+        run: cp content/Home.md content/index.md
+
+      - name: Build
+        working-directory: quartz-site
+        run: npx quartz build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: quartz-site/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

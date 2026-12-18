@@ -1,3 +1,149 @@
 @use "./base.scss";
 
-// put your custom CSS here!
+// Teaching Hub — ported from the vault's publish.css (Obsidian Publish).
+// Site-wide: page titles, tip callouts, table headers.
+// Dashboard only (cssclasses: [dashboard]): the card-grid links table.
+
+// Obsidian Publish's system font stack (Quartz quotes the names in quartz.config.ts,
+// so the real stacks are set here)
+:root:root {
+  --titleFont: ui-sans-serif, -apple-system, system-ui, Roboto, Helvetica, Arial, "Segoe UI",
+    Inter, sans-serif;
+  --headerFont: var(--titleFont);
+  --bodyFont: var(--titleFont);
+  --codeFont: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  font-size: 16px;
+}
+
+// Page titles (site-wide)
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #14213d;
+  border-bottom: 4px solid #e8b23a;
+  padding-bottom: 8px;
+}
+:root[saved-theme="dark"] h1 {
+  color: #f7f5ef;
+}
+
+// Tip callouts (site-wide): navy panel
+.callout[data-callout="tip"] {
+  --color: #e8b23a;
+  --border: transparent;
+  --bg: #14213d;
+  background: #14213d;
+  color: #f7f5ef;
+  border: none;
+  border-radius: 12px;
+  padding: 20px;
+
+  .callout-title {
+    color: #e8b23a;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85em;
+  }
+  .callout-content > p {
+    color: #f7f5ef;
+  }
+  .table-container {
+    margin: 0;
+  }
+  table {
+    background: transparent;
+    color: #f7f5ef;
+    width: 100%;
+  }
+  th,
+  td {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #3a4a6b;
+    color: #f7f5ef;
+  }
+  th {
+    color: #bfd8d5;
+    background: transparent;
+  }
+  a,
+  a.internal {
+    color: #e8b23a;
+    background-color: transparent;
+  }
+}
+
+// Ordinary tables (site-wide): tinted header row
+th {
+  background: #f7f5ef;
+}
+:root[saved-theme="dark"] th {
+  background: #1f2c48;
+}
+
+// Course-links table (dashboard pages only, outside callouts): two-column cards
+.dashboard .table-container:not(.callout .table-container) {
+  table {
+    width: 100%;
+    border: none;
+  }
+  thead {
+    display: none;
+  }
+  tbody {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  tr {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #dcd8cc;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fbfaf6;
+  }
+  td {
+    border: none;
+    padding: 0;
+    background: transparent;
+  }
+  td:first-child {
+    font-weight: 600;
+  }
+  td:last-child {
+    opacity: 0.75;
+    font-size: 0.9em;
+  }
+}
+:root[saved-theme="dark"] .dashboard .table-container:not(.callout .table-container) tr {
+  background: transparent;
+  border-color: #3a4a6b;
+}
+
+@media (max-width: 600px) {
+  .dashboard .table-container:not(.callout .table-container) tbody {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Links: Obsidian Publish shows internal links as plain underlined text, no highlight pill
+a.internal {
+  background-color: transparent;
+  padding: 0;
+  text-decoration: underline;
+}
+
+// Site name: plain dark text, as on Obsidian Publish
+.page-title a {
+  color: var(--dark);
+}
+
+// Tables: tighter rows, closer to Obsidian's
+th,
+td {
+  padding: 0.35rem 0.6rem;
+  line-height: 1.45;
+}

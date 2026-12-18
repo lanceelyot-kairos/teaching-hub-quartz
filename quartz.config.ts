@@ -8,34 +8,62 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "Quartz 4",
+    pageTitle: "Dr. Cummings Teaching Hub",
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,
-    analytics: {
-      provider: "plausible",
-    },
+    analytics: null,
     locale: "en-US",
-    baseUrl: "quartz.jzhao.xyz",
-    ignorePatterns: ["private", "templates", ".obsidian"],
+    baseUrl: "lanceelyot-kairos.github.io/teaching-hub",
+    // The vault is the content folder. Only Home.md, Shared/, the course folders and
+    // Reference Library/ belong on the site; everything below is left out.
+    ignorePatterns: [
+      // vault plumbing and private top-level material
+      ".obsidian/**",
+      ".github/**",
+      ".gitignore",
+      ".opencode/**",
+      "publish.css",
+      "AGENTS.md",
+      "Tasks.md",
+      "Log/**",
+      "Skills/**",
+      "Unpublished/**",
+      "references/**",
+      "Templates/**",
+      "**/*.base",
+      "**/*.canvas",
+      // private working material inside course folders (decided 2026-12-18)
+      "**/Fall 2026 Syllabus.md",
+      "**/Welcome Email Template.md",
+      "**/Guest Speakers/* Transcript.md",
+      "**/Business Partner Interviews/* Transcript.md",
+      "ENG 498 - Teamship/Teamship coach deck - raw slide text.md",
+      "ENG 498 - Teamship/How to complete design process introduction in 75 minutes.md",
+      "ENG 498 - Teamship/ENG 498 Tool Adoption Notes.md",
+      "**/ENG 498 Krakow Budget.md",
+      "**/Ethos Collective - AEO Pilot Proposal.*",
+    ],
     defaultDateType: "modified",
     theme: {
-      fontOrigin: "googleFonts",
+      // Obsidian Publish uses the system sans-serif stack; match it with local fonts
+      fontOrigin: "local",
       cdnCaching: true,
       typography: {
-        header: "Schibsted Grotesk",
-        body: "Source Sans Pro",
-        code: "IBM Plex Mono",
+        // real stacks are set in quartz/styles/custom.scss (Quartz quotes these names)
+        header: "Inter",
+        body: "Inter",
+        code: "Menlo",
       },
       colors: {
         lightMode: {
-          light: "#faf8f8",
+          light: "#ffffff",
           lightgray: "#e5e5e5",
-          gray: "#b8b8b8",
-          darkgray: "#4e4e4e",
-          dark: "#2b2b2b",
-          secondary: "#284b63",
-          tertiary: "#84a59d",
+          gray: "#ababab",
+          darkgray: "#222222",
+          dark: "#222222",
+          secondary: "#8a5cf5",
+          tertiary: "#14213D",
           highlight: "rgba(143, 159, 169, 0.15)",
           textHighlight: "#fff23688",
         },
@@ -89,7 +117,7 @@ const config: QuartzConfig = {
       Plugin.Favicon(),
       Plugin.NotFoundPage(),
       // Comment out CustomOgImages to speed up build time
-      Plugin.CustomOgImages(),
+      // Plugin.CustomOgImages(),
     ],
   },
 }
